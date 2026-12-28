@@ -16,7 +16,7 @@ import 'l10n.dart';
 final store = Store();
 
 /// 设置页版本号与 pubspec 同步 (1.0.14+15), 不要写死旧版
-const appVersion = '1.0.27';
+const appVersion = '1.0.28';
 
 /// 检查更新走国内源 (主人定, 不走 GitHub 直连): Instabox 8003 端口
 /// https://8003-...instabox.tech/version.json + 同目录 APK, 国内可开
@@ -26,9 +26,10 @@ const updateApiUrl = '$updateBaseUrl/version.json';
 
 /// 当前版本更新说明 (照 IMChat 版本页: 进页先看当前版本说明)
 const currentReleaseNotes =
-    '1. 修复回收站未展开时就显示「清空回收站」：点开回收站后，清空按钮才出现在条目下方。\n'
-    '2. 顶部「全部」与类别标签上下对齐，同高同线。\n'
-    '3. 保险柜行只显示名称和数量，去掉锁定提示文字。';
+    '1. 修复升级返回后停止：从安装权限或安装器返回后，自动继续安装已下载的更新包，不用再点。\n'
+    '2. 修复回收站未展开时就显示「清空回收站」：点开回收站后，清空按钮才出现在条目下方。\n'
+    '3. 顶部「全部」与类别标签上下对齐，同高同线。\n'
+    '4. 保险柜行只显示名称和数量，去掉锁定提示文字。';
 
 /// 版本号比较: 去掉 v 前缀与 -后缀/+构建号, 按段比数字 (1.0.23 > 1.0.22)
 int compareVersions(String a, String b) {
@@ -5969,12 +5970,45 @@ class VersionPage extends StatefulWidget {
   State<VersionPage> createState() => _VersionPageState();
 }
 
-class _VersionPageState extends State<VersionPage> {
+class _VersionPageState extends State<VersionPage>
+    with WidgetsBindingObserver {
   _UpdatePhase _phase = _UpdatePhase.idle;
   ({String tag, String url, String notes, String assetName, bool isApk})? _rel;
   String? _error;
   double? _progress;
   String? _downloadedPath; // 已下载待安装 (没权限时继续安装不重下)
+  bool _pendingAutoInstall = false; // 已跳安装权限/安装器, 返回后自动续装一次
+  bool _leftApp = false; // 真的离开过 App (防刚跳出还没走就误触发)
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _leftApp = true;
+      return;
+    }
+    if (state != AppLifecycleState.resumed || !_leftApp) return;
+    _leftApp = false;
+    final path = _downloadedPath;
+    if (!_pendingAutoInstall || path == null) return;
+    if (_phase != _UpdatePhase.available) return;
+    // 只自动续装一次: 续装再跳权限/安装器后返回不再自动跳, 防来回循环;
+    // 没装成页内仍有「继续安装」可手动点。
+    _pendingAutoInstall = false;
+    _install(path, auto: true);
+  }
 
   Future<void> _check() async {
     if (_phase == _UpdatePhase.checking || _phase == _UpdatePhase.downloading) {
@@ -6089,7 +6123,7 @@ class _VersionPageState extends State<VersionPage> {
     }
   }
 
-  Future<void> _install(String path) async {
+  Future<void> _install(String path, {bool auto = false}) async {
     String? r;
     try {
       r = await _exportChannel.invokeMethod<String>('installApk', {
@@ -6099,10 +6133,19 @@ class _VersionPageState extends State<VersionPage> {
       r = null;
     }
     if (!mounted) return;
-    if (r == 'installing') {
-      toast(context, s.t('installingUpdate'));
+    if (r == 'installing' || r == 'permission') {
+      // 已跳到安装器/安装权限页: 返回 App 后自动续装, 不用再点。
+      // auto 续装本身不再挂待办, 只自动一次防循环。
+      if (!auto) _pendingAutoInstall = true;
+      if (r == 'installing') toast(context, s.t('installingUpdate'));
+      if (r == 'permission') {
+        setState(() => _error = s.t('installPermissionHint'));
+      } else if (_error != null) {
+        setState(() => _error = null);
+      }
     } else {
-      // 没安装权限 (已跳系统设置) 或打开失败: 页内留「继续安装」
+      _pendingAutoInstall = false;
+      // 打开失败: 页内留「继续安装」手动重试
       setState(() => _error = s.t('installPermissionHint'));
     }
   }
@@ -6264,7 +6307,10 @@ class _VersionPageState extends State<VersionPage> {
                 const SizedBox(height: 8),
                 btn(
                   s.t('cancel'),
-                  () => setState(() => _phase = _UpdatePhase.idle),
+                  () => setState(() {
+                    _pendingAutoInstall = false;
+                    _phase = _UpdatePhase.idle;
+                  }),
                 ),
               ],
             ),
