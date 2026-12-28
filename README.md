@@ -5,7 +5,7 @@
 - 介绍与下载页：https://suixinnote.andyzf2018.ipv64.net/
 - 下载最新版 APK：https://github.com/andyzf1001/SuiXinNote/releases/latest
 - 源码仓库：https://github.com/andyzf1001/SuiXinNote
-- 当前版本：1.0.27（Android，包名 `app.andy.suixin`，minSdk 24 / targetSdk 36）
+- 当前版本：1.0.28（Android，包名 `app.andy.suixin`，minSdk 24 / targetSdk 36）
 - 详细功能说明：[docs/功能说明.md](docs/功能说明.md)
 
 ## 产品优势
@@ -46,7 +46,7 @@
 
 ## 自动更新说明
 
-应用内「检查更新」只做一件事：手动点击时向国内更新源 `version.json` 发一次 GET 请求，比对最新版本与当前版本。有新版时在版本页显示新版本号和更新说明，点「确认更新」下载 APK（带进度），下载完成后打开系统安装器引导安装；若未授予「安装未知应用」权限，会先跳到系统设置，返回后可点「继续安装」重试（已下载的包不重下）。也可复制下载链接。应用不在后台轮询、不静默安装，安装确认始终由用户完成。
+应用内「检查更新」只做一件事：手动点击时向国内更新源 `version.json` 发一次 GET 请求，比对最新版本与当前版本。有新版时在版本页显示新版本号和更新说明，点「确认更新」下载 APK（带进度），下载完成后打开系统安装器引导安装；若未授予「安装未知应用」权限，会先跳到系统设置，返回后自动继续安装（也可点「继续安装」手动重试）（已下载的包不重下）。也可复制下载链接。应用不在后台轮询、不静默安装，安装确认始终由用户完成。
 
 ## 隐私
 
@@ -81,7 +81,7 @@ flutter build apk --release
 
 - Website & download: https://suixinnote.andyzf2018.ipv64.net/
 - Latest APK: https://github.com/andyzf1001/SuiXinNote/releases/latest
-- Current version: 1.0.27 (`app.andy.suixin`, minSdk 24 / targetSdk 36)
+- Current version: 1.0.28 (`app.andy.suixin`, minSdk 24 / targetSdk 36)
 
 ### Why SuiXinNote
 
