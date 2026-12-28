@@ -1,0 +1,33 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.pub-cache/
+.pub/
+coverage/
+
+# Android
+android/local.properties
+android/.gradle/
+android/captures/
+android/GeneratedPluginRegistrant.java
+**/GeneratedPluginRegistrant.java
+*.iml
+.cxx/
+
+# 签名与密钥: 切勿提交
+android/key.properties
+key.properties
+*.jks
+*.keystore
+
+# IDE / 系统
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# 导出/备份数据文件
+*.sxn
+
+.flutter-plugins-dependencies
