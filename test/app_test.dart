@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:suixin_notebook/core.dart';
 import 'package:suixin_notebook/l10n.dart';
 import 'package:suixin_notebook/main.dart';
+// ignore: depend_on_referenced_packages
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 class _RealHttpOverrides extends HttpOverrides {}
 
@@ -21,6 +23,8 @@ class _FakeResponse extends Stream<List<int>> implements HttpClientResponse {
   static String fakeBody = '{"message":"Not Found"}';
   @override
   int get statusCode => fakeStatus;
+  @override
+  int get contentLength => utf8.encode(fakeBody).length;
   @override
   StreamSubscription<List<int>> listen(
     void Function(List<int>)? onData, {
@@ -59,6 +63,15 @@ class _FakeClient extends Fake implements HttpClient {
 class _NotFoundHttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) => _FakeClient();
+}
+
+class _FakePathProvider extends PathProviderPlatform {
+  _FakePathProvider(this.path);
+  final String path;
+  @override
+  Future<String?> getExternalStoragePath() async => path;
+  @override
+  Future<String?> getApplicationDocumentsPath() async => path;
 }
 
 void seedStore() {
@@ -188,6 +201,80 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     expect(find.text('已是最新版本'), findsOneWidget);
+  });
+
+  testWidgets('升级跳安装权限返回后自动续装, 只自动一次不用再点', (tester) async {
+    seedStore();
+    final prev = HttpOverrides.current;
+    _FakeResponse.fakeStatus = 200;
+    _FakeResponse.fakeBody =
+        '{"version":"9.9.9","notes":"说明","apk":"SuiXinNote.Android.V9.9.9.apk"}';
+    HttpOverrides.global = _NotFoundHttpOverrides();
+    addTearDown(() => HttpOverrides.global = prev);
+    final tmp = Directory.systemTemp.createTempSync('suixin_update_test');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    final oldPathProvider = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _FakePathProvider(tmp.path);
+    addTearDown(() => PathProviderPlatform.instance = oldPathProvider);
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    var installCalls = 0;
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('suixin/export'),
+      (call) async {
+        if (call.method == 'installApk') {
+          installCalls++;
+          // 第一次没权限跳系统设置, 自动续装时已授权打开安装器
+          return installCalls == 1 ? 'permission' : 'installing';
+        }
+        return null;
+      },
+    );
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('suixin/export'),
+        null,
+      );
+    });
+    await tester.pumpWidget(const MaterialApp(home: VersionPage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('检查更新'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(find.text('确认更新'), findsOneWidget);
+    await tester.tap(find.text('确认更新'));
+    // 假 HTTP 延迟走假时钟, 写文件是真 IO: 两边交替推进直到第一次调安装
+    for (var i = 0; i < 100 && installCalls == 0; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+    expect(installCalls, 1);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+    expect(find.text('请允许安装未知应用，返回后将自动继续安装'), findsOneWidget);
+    // 模拟去权限页再返回 App: 不点任何按钮应自动续装
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+    expect(installCalls, 2);
+    // 安装器再返回不再自动跳, 防取消后无限循环
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+    expect(installCalls, 2);
   });
 
   test('标签在账号上面显示规则', () {
