@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>随心记事本 SuiXinNote — 纯本地加密账户与记事</title>
+<meta name="description" content="随心记事本：纯本地加密的账户与记事本 Android 应用，AES-256-GCM 加密，不注册、不上云。下载最新版 APK。">
+<style>
+  :root{--blue:#0f56c2;--ink:#1a2332;--sub:#5b6b82;--bg:#eef3fa;--card:#fff;--border:#d7e2f2}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+  .wrap{max-width:880px;margin:0 auto;padding:32px 16px 56px}
+  header{text-align:center;padding:28px 0 8px}
+  header img{width:96px;height:96px;border-radius:22px}
+  h1{font-size:32px;margin:14px 0 4px}
+  .tag{color:var(--sub);font-size:16px;margin:0 0 22px}
+  .dl{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;font-size:17px;padding:13px 34px;border-radius:12px}
+  .dl-sub{color:var(--sub);font-size:13px;margin-top:10px}
+  .dl-sub a{color:var(--blue)}
+  section{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-top:18px}
+  h2{font-size:19px;margin:0 0 10px}
+  ul{margin:0;padding-left:20px}
+  li{margin:5px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .shot{border:1.5px dashed var(--border);border-radius:12px;min-height:340px;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:14px;background:#f7faff}
+  footer{text-align:center;color:var(--sub);font-size:13px;margin-top:26px}
+  footer a{color:var(--blue)}
+  code{background:#eef3fa;padding:1px 6px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="app_icon.png" alt="随心记事本图标">
+    <h1>随心记事本</h1>
+    <p class="tag">SuiXinNote · 纯本地加密的账户与记事本<br>账号密码和长文本记事都存在手机本机，不注册、不上云、没有服务器。</p>
+    <a class="dl" href="https://github.com/andyzf1001/SuiXinNote/releases/latest">下载最新版 APK</a>
+    <div class="dl-sub">当前版本 1.0.27 · Android · 包名 <code>app.andy.suixin</code><br>
+    源码与更新记录：<a href="https://github.com/andyzf1001/SuiXinNote">github.com/andyzf1001/SuiXinNote</a></div>
+  </header>
+
+  <section>
+    <h2>功能</h2>
+    <ul>
+      <li><b>账户管理</b>：按类别管理账号，内置模板（邮箱、银行卡、社交、游戏、服务器、网站/API、证件），字段可自定义并保存为我的模板。</li>
+      <li><b>记事本</b>：标题与正文分离，富文本标记，记事内搜索，自动保存。</li>
+      <li><b>保险柜</b>：账户与记事本各一个，默认锁定，图案 + 指纹 + 密码解锁，切页自动重新锁定。</li>
+      <li><b>回收站与多选</b>：删除可恢复；长按多选移动、排序、移入保险柜；卡片/表格两种列表样式。</li>
+      <li><b>导出与备份</b>：JSON / Excel / 文本导出，默认加密（<code>.sxn</code>），完整备份恢复，可导出到本机或局域网飞牛 WebDAV。</li>
+      <li><b>显示与语言</b>：深浅色主题、多套配色、四档字体；简体中文 / English / 日本語。</li>
+      <li><b>检查更新</b>：设置 → 关于 → 检查更新，手动查询 GitHub 最新版，有新版弹窗显示版本号和更新说明，点下载带进度下载并引导安装；不后台轮询、不静默安装。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>截图</h2>
+    <div class="grid">
+      <div class="shot">账户列表截图待补</div>
+      <div class="shot">记事本截图待补</div>
+      <div class="shot">设置截图待补</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>安装</h2>
+    <ul>
+      <li>点上方按钮到 GitHub Releases 下载 <code>SuiXinNote.Android.V&lt;版本号&gt;.apk</code>。</li>
+      <li>在手机上打开 APK 安装，首次可能需要允许「安装未知应用」。</li>
+      <li>升级直接覆盖安装，数据保留；请认准同一签名包。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>隐私</h2>
+    <ul>
+      <li>数据只存本机 SQLite，AES-256-GCM 字段级加密，密钥由 Android Keystore 托管。</li>
+      <li>没有账号系统、云同步、统计分析、广告和第三方上报。</li>
+      <li>联网只发生在你主动触发时：导出到你自己的局域网 WebDAV、手动检查更新。</li>
+      <li>卸载会删除本机数据，请提前备份。</li>
+    </ul>
+  </section>
+
+  <footer>
+    随心记事本 SuiXinNote · <a href="https://suixinnote.andyzf2018.ipv64.net/">suixinnote.andyzf2018.ipv64.net</a> ·
+    <a href="https://github.com/andyzf1001/SuiXinNote">GitHub</a> · MIT 许可证
+  </footer>
+</div>
+</body>
+</html>
