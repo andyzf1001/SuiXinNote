@@ -81,6 +81,17 @@ class MainActivity : FlutterFragmentActivity() {
                         @Suppress("DEPRECATION")
                         startActivityForResult(intent, 4102)
                     }
+                    "openUrl" -> {
+                        try {
+                            val url = call.argument<String>("url")!!
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            startActivity(intent)
+                            result.success("opened")
+                        } catch (e: Exception) {
+                            result.error("open_url_failed", e.message, null)
+                        }
+                    }
                     "installApk" -> {
                         try {
                             val path = call.argument<String>("path")!!
