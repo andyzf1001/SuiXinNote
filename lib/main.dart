@@ -16,7 +16,13 @@ import 'l10n.dart';
 final store = Store();
 
 /// 设置页版本号与 pubspec 同步 (1.0.14+15), 不要写死旧版
-const appVersion = '1.0.28';
+const appVersion = '1.0.31';
+
+/// GitHub 地址 (产品介绍页底部, 与网页版一致)
+const githubUrl = 'https://github.com/andyzf1001/SuiXinNote';
+
+/// 介绍页地址 (产品介绍页底部, 与网页版一致)
+const introUrl = 'https://suixinnote.andyzf2018.ipv64.net/';
 
 /// 检查更新走国内源 (主人定, 不走 GitHub 直连): Instabox 8003 端口
 /// https://8003-...instabox.tech/version.json + 同目录 APK, 国内可开
@@ -26,10 +32,12 @@ const updateApiUrl = '$updateBaseUrl/version.json';
 
 /// 当前版本更新说明 (照 IMChat 版本页: 进页先看当前版本说明)
 const currentReleaseNotes =
-    '1. 修复升级返回后停止：从安装权限或安装器返回后，自动继续安装已下载的更新包，不用再点。\n'
-    '2. 修复回收站未展开时就显示「清空回收站」：点开回收站后，清空按钮才出现在条目下方。\n'
-    '3. 顶部「全部」与类别标签上下对齐，同高同线。\n'
-    '4. 保险柜行只显示名称和数量，去掉锁定提示文字。';
+    '1. GitHub 地址挪到产品介绍页底部，点开直达仓库。\n'
+    '2. 产品介绍页底部加上介绍页地址，点开直达网页介绍。\n'
+    '3. 修复升级返回后停止：从安装权限或安装器返回后，自动继续安装已下载的更新包，不用再点。\n'
+    '4. 修复回收站未展开时就显示「清空回收站」：点开回收站后，清空按钮才出现在条目下方。\n'
+    '5. 顶部「全部」与类别标签上下对齐，同高同线。\n'
+    '6. 保险柜行只显示名称和数量，去掉锁定提示文字。';
 
 /// 版本号比较: 去掉 v 前缀与 -后缀/+构建号, 按段比数字 (1.0.23 > 1.0.22)
 int compareVersions(String a, String b) {
@@ -619,6 +627,15 @@ void toast(BuildContext context, String msg, {int seconds = 1}) {
       duration: Duration(seconds: seconds),
     ),
   );
+}
+
+/// 用系统浏览器打开外部链接 (产品介绍页 GitHub 地址); 打不开则复制地址兜底
+Future<void> openExternalUrl(BuildContext context, String url) async {
+  try {
+    await _exportChannel.invokeMethod<String>('openUrl', {'url': url});
+  } catch (_) {
+    if (context.mounted) await copyText(context, url);
+  }
 }
 
 Future<void> copyText(BuildContext context, String text) async {
@@ -5943,6 +5960,60 @@ class ProductIntroPage extends StatelessWidget {
                     style: TextStyle(fontSize: 14, height: 1.6, color: p.sub),
                   ),
                 ],
+                const SizedBox(height: 12),
+                Divider(height: 1, thickness: 1, color: p.border),
+                const SizedBox(height: 12),
+                Text(
+                  s.t('webIntro'),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: p.text,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                InkWell(
+                  onTap: () => openExternalUrl(context, introUrl),
+                  child: Text(
+                    introUrl,
+                    style: TextStyle(fontSize: 14, height: 1.6, color: p.menuTx),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Divider(height: 1, thickness: 1, color: p.border),
+                const SizedBox(height: 12),
+                InkWell(
+                  onTap: () => openExternalUrl(context, githubUrl),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        s.t('githubAddress'),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: p.text,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            githubUrl,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              height: 1.25,
+                              color: p.menuTx,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
