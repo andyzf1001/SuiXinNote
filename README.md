@@ -38,6 +38,16 @@
 - **产品介绍页**（中）：账户管理、记事本、保险柜、加密备份与恢复四段功能说明一页看全。
 - **关于页**（右）：图标、名称、版本、简单介绍、检查更新、产品介绍与作者统一整卡布局。
 
+### 网页版效果（测试数据）
+
+<p>
+  <img src="docs/screenshots/web-accounts.png" width="260" alt="网页版账户列表（测试数据）">
+  <img src="docs/screenshots/web-notes.png" width="260" alt="网页版记事本列表（测试数据）">
+</p>
+
+- **账户列表**（左）：按类别分组，谷歌/微软/邮箱/银行卡等测试数据一键展开。
+- **记事本列表**（右）：生活/工作分类、回收站与保险柜。
+
 ## 安装
 
 1. 打开 https://github.com/andyzf1001/SuiXinNote/releases/latest ，下载 `SuiXinNote.Android.V<版本号>.apk`。
@@ -99,6 +109,16 @@ flutter build apk --release
 - **Display & language**: light / dark / system theme, background and menu color presets, four font sizes, show-passwords toggle, reorderable bottom menu; Simplified Chinese / English / Japanese.
 - **Export & backup**: JSON / Excel / text export, encrypted by default (`.sxn` file with your export password), full backup & restore (vault credentials backed up as hashes + hint only), export to a local folder or a LAN Feiniu WebDAV folder.
 - **Update check**: Settings → About → Check for updates queries the GitHub Releases API once, only when you tap it; if a newer version exists it shows the new version number and release notes; tapping "Download update" downloads the APK with progress and then opens the system installer (if install permission is missing, it detours to system settings and offers "Continue install" afterwards). No background polling, no silent installs.
+
+### Web version (demo data)
+
+<p>
+  <img src="docs/screenshots/web-accounts.png" width="260" alt="Web accounts list (demo data)">
+  <img src="docs/screenshots/web-notes.png" width="260" alt="Web notes list (demo data)">
+</p>
+
+- **Accounts list** (left): Accounts list grouped by category (demo data).
+- **Notes list** (right): Notes list with categories, trash and vault (demo data).
 
 ### Install
 
