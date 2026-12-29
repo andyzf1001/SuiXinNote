@@ -1441,6 +1441,10 @@ void main() {
     expect(find.byIcon(Icons.language), findsNothing);
     expect(find.text('产品介绍'), findsOneWidget);
     expect(find.text('作者：andy'), findsOneWidget);
+    // GitHub 地址已挪到产品介绍, 关于页不再有这一行
+    expect(find.text('GitHub 地址'), findsNothing);
+    expect(find.text('GitHub 开源'), findsNothing);
+    expect(find.text('https://github.com/andyzf1001/SuiXinNote'), findsNothing);
     // 产品介绍点开功能介绍页, 返回回关于页
     await tester.tap(find.text('产品介绍'));
     await tester.pumpAndSettle();
@@ -1449,6 +1453,8 @@ void main() {
     expect(find.text('记事本'), findsWidgets);
     expect(find.text('保险柜'), findsOneWidget);
     expect(find.text('加密备份与恢复'), findsOneWidget);
+    expect(find.text('GitHub 地址'), findsOneWidget);
+    expect(find.text('https://github.com/andyzf1001/SuiXinNote'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('作者：andy'), findsOneWidget);
@@ -1462,7 +1468,7 @@ void main() {
     expect(curStyle.fontSize, 16);
     expect(curStyle.fontWeight, FontWeight.w700);
     expect(find.text('更新说明'), findsOneWidget);
-    expect(find.textContaining('版本只在图标下出现一次'), findsOneWidget);
+    expect(find.textContaining('GitHub 地址挪到产品介绍页'), findsOneWidget);
     expect(find.text('检查更新'), findsOneWidget);
     // 返回逐级: 版本页回关于页, 再回设置主页, 不退出
     await tester.binding.handlePopRoute();
