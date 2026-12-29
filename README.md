@@ -5,7 +5,7 @@
 - 介绍与下载页：https://suixinnote.andyzf2018.ipv64.net/
 - 下载最新版 APK：https://github.com/andyzf1001/SuiXinNote/releases/latest
 - 源码仓库：https://github.com/andyzf1001/SuiXinNote
-- 当前版本：1.0.28（Android，包名 `app.andy.suixin`，minSdk 24 / targetSdk 36）
+- 当前版本：1.0.31（Android，包名 `app.andy.suixin`，minSdk 24 / targetSdk 36）
 - 详细功能说明：[docs/功能说明.md](docs/功能说明.md)
 
 ## 产品优势
@@ -81,7 +81,7 @@ flutter build apk --release
 
 - Website & download: https://suixinnote.andyzf2018.ipv64.net/
 - Latest APK: https://github.com/andyzf1001/SuiXinNote/releases/latest
-- Current version: 1.0.28 (`app.andy.suixin`, minSdk 24 / targetSdk 36)
+- Current version: 1.0.31 (`app.andy.suixin`, minSdk 24 / targetSdk 36)
 
 ### Why SuiXinNote
 
